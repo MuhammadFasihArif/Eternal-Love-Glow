@@ -74,9 +74,9 @@ async function seedDatabase() {
     await storage.createLoveNote({ content: "I love the way you smile every morning.", category: "sweet" });
     await storage.createLoveNote({ content: "You are my safe space.", category: "deep" });
     await storage.createLoveNote({ content: "Remember that time we got lost and just laughed about it?", category: "memory" });
-    await storage.createLoveNote({ content: "Your cooking is (mostly) amazing!", category: "funny" });
+    await storage.createLoveNote({ content: "Your cooking is amazing!", category: "funny" });
     await storage.createLoveNote({ content: "I promise to always support your dreams.", category: "promise" });
-    await storage.createLoveNote({ content: "Chillax Janam, I've got everything under control.", category: "reassurance" });
+    await storage.createLoveNote({ content: "Chillax Janam, Ive got you covered my baby InShaAllah Allah Tala Sab Khair Kareyga", category: "reassurance" });
   }
 
   const existingCoupons = await storage.getCoupons();
