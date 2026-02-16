@@ -11,6 +11,19 @@ export default {
         sm: ".1875rem", /* 3px */
       },
       colors: {
+        love: {
+          50: "#fff0f3",
+          100: "#ffccd5",
+          200: "#ffb3c1",
+          300: "#ff8fa3",
+          400: "#ff758f",
+          500: "#ff4d6d",
+          600: "#c9184a",
+          700: "#a4133c",
+          800: "#800f2f",
+          900: "#590d22",
+        },
+        cream: "#FFFDF9",
         // Flat / base colors (regular buttons)
         background: "hsl(var(--background) / <alpha-value>)",
         foreground: "hsl(var(--foreground) / <alpha-value>)",
@@ -83,9 +96,10 @@ export default {
         },
       },
       fontFamily: {
-        sans: ["var(--font-sans)"],
-        serif: ["var(--font-serif)"],
+        sans: ["'Inter'", "sans-serif"],
+        serif: ["'Playfair Display'", "serif"],
         mono: ["var(--font-mono)"],
+        handwriting: ["'Architects Daughter'", "cursive"],
       },
       keyframes: {
         "accordion-down": {

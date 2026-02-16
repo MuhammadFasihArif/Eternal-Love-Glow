@@ -1,38 +1,81 @@
-import { type User, type InsertUser } from "@shared/schema";
-import { randomUUID } from "crypto";
-
-// modify the interface with any CRUD methods
-// you might need
+import { db } from "./db";
+import {
+  loveNotes,
+  coupons,
+  memories,
+  type InsertLoveNote,
+  type InsertCoupon,
+  type InsertMemory,
+  type LoveNote,
+  type Coupon,
+  type Memory
+} from "@shared/schema";
+import { eq, asc } from "drizzle-orm";
 
 export interface IStorage {
-  getUser(id: string): Promise<User | undefined>;
-  getUserByUsername(username: string): Promise<User | undefined>;
-  createUser(user: InsertUser): Promise<User>;
+  // Love Notes
+  getLoveNotes(): Promise<LoveNote[]>;
+  createLoveNote(note: InsertLoveNote): Promise<LoveNote>;
+
+  // Coupons
+  getCoupons(): Promise<Coupon[]>;
+  redeemCoupon(id: number): Promise<Coupon | undefined>;
+  resetCoupon(id: number): Promise<Coupon | undefined>;
+  createCoupon(coupon: InsertCoupon): Promise<Coupon>;
+
+  // Memories
+  getMemories(): Promise<Memory[]>;
+  createMemory(memory: InsertMemory): Promise<Memory>;
 }
 
-export class MemStorage implements IStorage {
-  private users: Map<string, User>;
-
-  constructor() {
-    this.users = new Map();
+export class DatabaseStorage implements IStorage {
+  // Love Notes
+  async getLoveNotes(): Promise<LoveNote[]> {
+    return await db.select().from(loveNotes);
   }
 
-  async getUser(id: string): Promise<User | undefined> {
-    return this.users.get(id);
+  async createLoveNote(note: InsertLoveNote): Promise<LoveNote> {
+    const [newNote] = await db.insert(loveNotes).values(note).returning();
+    return newNote;
   }
 
-  async getUserByUsername(username: string): Promise<User | undefined> {
-    return Array.from(this.users.values()).find(
-      (user) => user.username === username,
-    );
+  // Coupons
+  async getCoupons(): Promise<Coupon[]> {
+    return await db.select().from(coupons).orderBy(asc(coupons.id));
   }
 
-  async createUser(insertUser: InsertUser): Promise<User> {
-    const id = randomUUID();
-    const user: User = { ...insertUser, id };
-    this.users.set(id, user);
-    return user;
+  async redeemCoupon(id: number): Promise<Coupon | undefined> {
+    const [updated] = await db
+      .update(coupons)
+      .set({ isRedeemed: true, redeemedAt: new Date() })
+      .where(eq(coupons.id, id))
+      .returning();
+    return updated;
+  }
+
+  async resetCoupon(id: number): Promise<Coupon | undefined> {
+    const [updated] = await db
+      .update(coupons)
+      .set({ isRedeemed: false, redeemedAt: null })
+      .where(eq(coupons.id, id))
+      .returning();
+    return updated;
+  }
+
+  async createCoupon(coupon: InsertCoupon): Promise<Coupon> {
+    const [newCoupon] = await db.insert(coupons).values(coupon).returning();
+    return newCoupon;
+  }
+
+  // Memories
+  async getMemories(): Promise<Memory[]> {
+    return await db.select().from(memories).orderBy(asc(memories.order));
+  }
+
+  async createMemory(memory: InsertMemory): Promise<Memory> {
+    const [newMemory] = await db.insert(memories).values(memory).returning();
+    return newMemory;
   }
 }
 
-export const storage = new MemStorage();
+export const storage = new DatabaseStorage();
