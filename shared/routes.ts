@@ -72,6 +72,16 @@ export const api = {
         200: z.array(z.custom<typeof memories.$inferSelect>()),
       },
     },
+    update: {
+      method: 'PATCH' as const,
+      path: '/api/memories/:id' as const,
+      input: z.custom<typeof memories.$inferSelect>(),
+      responses: {
+        200: z.custom<typeof memories.$inferSelect>(),
+        404: errorSchemas.notFound,
+        400: errorSchemas.validation,
+      },
+    },
   },
 };
 

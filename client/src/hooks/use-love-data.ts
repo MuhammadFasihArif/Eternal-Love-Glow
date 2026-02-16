@@ -96,3 +96,37 @@ export function useMemories() {
     },
   });
 }
+
+export function useUpdateMemory() {
+  const queryClient = useQueryClient();
+  const { toast } = useToast();
+
+  return useMutation({
+    mutationFn: async ({ id, data }: { id: number; data: Partial<InsertMemory> }) => {
+      const url = buildUrl(api.memories.update.path, { id });
+      const res = await fetch(url, {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(data),
+        credentials: "include",
+      });
+      if (!res.ok) throw new Error("Failed to update memory");
+      return api.memories.update.responses[200].parse(await res.json());
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: [api.memories.list.path] });
+      toast({
+        title: "Memory Updated! ✨",
+        description: "Your memory has been successfully updated.",
+      });
+    },
+    onError: () => {
+      toast({
+        title: "Update Failed",
+        description: "Could not update the memory. Please try again.",
+        variant: "destructive",
+      });
+    },
+  });
+}
+

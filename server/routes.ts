@@ -62,6 +62,25 @@ export async function registerRoutes(
     res.json(memories);
   });
 
+  app.patch(api.memories.update.path, async (req, res) => {
+    try {
+      const id = Number(req.params.id);
+      const updated = await storage.updateMemory(id, req.body);
+      if (!updated) {
+        return res.status(404).json({ message: "Memory not found" });
+      }
+      res.json(updated);
+    } catch (err) {
+      if (err instanceof z.ZodError) {
+        return res.status(400).json({
+          message: err.errors[0].message,
+          field: err.errors[0].path.join('.'),
+        });
+      }
+      throw err;
+    }
+  });
+
   // Seed Data function
   await seedDatabase();
 

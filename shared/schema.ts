@@ -37,6 +37,7 @@ export const memories = pgTable("memories", {
 export const insertLoveNoteSchema = createInsertSchema(loveNotes).omit({ id: true, createdAt: true, isRead: true });
 export const insertCouponSchema = createInsertSchema(coupons).omit({ id: true, isRedeemed: true, redeemedAt: true });
 export const insertMemorySchema = createInsertSchema(memories).omit({ id: true });
+export const updateMemorySchema = createInsertSchema(memories).omit({ id: true }).partial();
 
 // === EXPLICIT API CONTRACT TYPES ===
 export type LoveNote = typeof loveNotes.$inferSelect;
@@ -47,11 +48,13 @@ export type InsertCoupon = z.infer<typeof insertCouponSchema>;
 
 export type Memory = typeof memories.$inferSelect;
 export type InsertMemory = z.infer<typeof insertMemorySchema>;
+export type UpdateMemory = z.infer<typeof updateMemorySchema>;
 
 // Request types
 export type CreateLoveNoteRequest = InsertLoveNote;
 export type CreateCouponRequest = InsertCoupon;
 export type CreateMemoryRequest = InsertMemory;
+export type UpdateMemoryRequest = UpdateMemory;
 export type RedeemCouponRequest = { isRedeemed: boolean };
 
 // Response types

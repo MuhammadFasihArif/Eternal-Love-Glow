@@ -26,6 +26,7 @@ export interface IStorage {
   // Memories
   getMemories(): Promise<Memory[]>;
   createMemory(memory: InsertMemory): Promise<Memory>;
+  updateMemory(id: number, memory: Partial<InsertMemory>): Promise<Memory | undefined>;
 }
 
 export class DatabaseStorage implements IStorage {
@@ -75,6 +76,15 @@ export class DatabaseStorage implements IStorage {
   async createMemory(memory: InsertMemory): Promise<Memory> {
     const [newMemory] = await db.insert(memories).values(memory).returning();
     return newMemory;
+  }
+
+  async updateMemory(id: number, memory: Partial<InsertMemory>): Promise<Memory | undefined> {
+    const [updated] = await db
+      .update(memories)
+      .set(memory)
+      .where(eq(memories.id, id))
+      .returning();
+    return updated;
   }
 }
 
